@@ -72,7 +72,7 @@ When consumers fall behind, something has to give. Pull-based consumers (Kafka, 
 
 Messaging systems fall into four families: classic **message brokers** built around queues and routing, **distributed logs** built for replayable high-volume streams, **lightweight** options you may already run, and **cloud-managed** services. The lines are blurring, as the highlighted systems show.
 
-&#91;embedded content: messaging landscape · 4 families, 24 systems\]
+![Messaging Landscape - 4 Families, 24 Systems](/images/posts/message-queues-a-field-guide-to-the-options-out-there/message-queues.png)
 
 The sections that follow take the most widely used systems in turn, then compare them side by side.
 
