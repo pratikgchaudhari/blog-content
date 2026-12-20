@@ -14,7 +14,7 @@ The repo at `/Users/pratik/projects/personal/blog-content` is the source of the 
 3. **Write the article** (see "Frontmatter" and "Body").
 4. **Verify it** (see "Verification"). Run `scripts/validate_article.py` and the code checks, and fix what they find.
 5. **Report back** with the path, a short outline of what the article covers, and what was verified and how. Name anything you couldn't verify.
-6. **Commit or push only when the user asks** (see "Git"). In past sessions the user asked for these as separate steps, and a push publishes the post.
+6. **Commit only when the user asks, then push right away** (see "Git"). The user has said that asking to commit also authorises the push: don't ask for separate permission to push a commit. A push publishes the post.
 
 ## Files and naming
 
@@ -87,7 +87,7 @@ Apply the same idea with whatever runs locally: `node` for JavaScript, `npx tsc 
 
 ## Git
 
-Commit only when the user asks, and push only when they ask. Pushing publishes.
+Commit only when the user asks. After every commit, push to `origin main` straight away without asking: the user said (December 2026) that a commit already approves the push, so asking again is unwanted. Pushing publishes, so make sure the verification steps passed before committing, and in the report say plainly that the post went live.
 
 - **Stage only this article's folder** (`git add <slug>/`). The repo often has other untracked post folders that are the user's work in progress; leave them out and mention that you left them.
 - **Message format** (from the history):
