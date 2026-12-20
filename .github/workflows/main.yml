@@ -17,7 +17,19 @@ jobs:
         id: changed
         uses: tj-actions/changed-files@v47
         with:
-          files: "**/*.md"
+          # Posts live one level deep: <post-folder>/<post>.md.
+          # This skips root-level files (README.md etc.) and anything nested
+          # deeper, such as agent skills under .claude/skills/**/SKILL.md.
+          files: "*/*.md"
+          files_ignore: |
+            .*/**
+            **/README.md
+            **/CLAUDE.md
+            **/AGENTS.md
+            **/SKILL.md
+            **/CHANGELOG.md
+            **/CONTRIBUTING.md
+            **/LICENSE.md
           separator: ","
 
       - name: Copy changed .md files (flattened)
