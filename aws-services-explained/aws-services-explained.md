@@ -152,7 +152,7 @@ Beanstalk takes an application bundle (a JAR, a Python app, a Docker image) and 
 
 ### Containers: ECR, ECS, Fargate and EKS
 
-If you are new to containers, the post "How Docker Works Internally" explains what an image and a container really are. On AWS there are four pieces:
+If you are new to containers, the post "[How Docker Works Internally](/blog/how-docker-works-internally)" explains what an image and a container really are. On AWS there are four pieces:
 
 - **Amazon ECR (Elastic Container Registry)** stores your images. It scans them for vulnerabilities, replicates across Regions, and supports pull-through caches for Docker Hub, GitHub and other public registries so builds don't hit rate limits.
 - **Amazon ECS (Elastic Container Service)** is AWS's own container orchestrator. You define a **task definition** (images, CPU, memory, environment, IAM role, ports) and a **service** that keeps N copies running behind a load balancer and replaces failed ones. ECS is simpler than Kubernetes and deeply integrated with IAM, ALB, CloudWatch and Service Connect for service-to-service traffic.
@@ -168,7 +168,7 @@ If you are new to containers, the post "How Docker Works Internally" explains wh
 | ECS on EC2 | GPUs, very high steady utilisation (cheaper per vCPU), or daemons that need host access |
 | EKS | You already know Kubernetes, need its ecosystem (Helm, operators, service meshes, Argo CD), or want portability across clouds and on-premises |
 
-A common mistake is choosing EKS because "everyone uses Kubernetes" when the team has two services and no platform engineers. Kubernetes is powerful, but you still own upgrades, add-ons, policy and the learning curve (see "Kubernetes Basics Explained" for what that involves). ECS is often the better default on AWS for small and medium teams.
+A common mistake is choosing EKS because "everyone uses Kubernetes" when the team has two services and no platform engineers. Kubernetes is powerful, but you still own upgrades, add-ons, policy and the learning curve (see "[Kubernetes Basics Explained](/blog/kubernetes-basics)" for what that involves). ECS is often the better default on AWS for small and medium teams.
 
 ### AWS Lambda
 
@@ -396,7 +396,7 @@ High availability and scale options:
 - **Multi-AZ deployment**: a synchronous standby in another AZ. On failure, RDS flips the DNS endpoint to the standby, usually within one to two minutes. The standby doesn't serve reads.
 - **Multi-AZ DB cluster** (MySQL and PostgreSQL): one writer and two readable standbys in three AZs, with faster failover, typically under 35 seconds.
 - **Read replicas**: asynchronous copies (in-Region or cross-Region) to offload read traffic or serve as a DR copy that can be promoted.
-- **RDS Proxy**: a managed connection pooler that absorbs connection storms from Lambda or autoscaling fleets and shortens failover for applications. If you want to understand why pooling matters, see "Java Connection Pooling Libraries".
+- **RDS Proxy**: a managed connection pooler that absorbs connection storms from Lambda or autoscaling fleets and shortens failover for applications. If you want to understand why pooling matters, see "[Java Connection Pooling Libraries](/blog/java-connection-pooling-libraries)".
 - **Blue/green deployments**: a synchronised copy of your production database for major version upgrades and schema changes, with a switchover that typically takes under a minute.
 
 **Use RDS when** you want a standard engine, possibly for license or compatibility reasons (Oracle, SQL Server, Db2), or your workload is modest enough that Aurora's extra features don't pay for themselves.
@@ -499,7 +499,7 @@ def orders_for_customer(customer_id: str) -> list[dict]:
 
 ### Amazon ElastiCache and MemoryDB
 
-**ElastiCache** runs managed in-memory engines: **Valkey** (the open-source Redis fork AWS now promotes, and priced lower than Redis OSS), **Redis OSS** and **Memcached**. Use it for caching database queries and rendered fragments, storing sessions, leaderboards with sorted sets, rate limiting, distributed locks and pub/sub. **ElastiCache Serverless** removes node sizing entirely. The post "Caching Explained" covers caching patterns such as cache-aside and write-through in depth.
+**ElastiCache** runs managed in-memory engines: **Valkey** (the open-source Redis fork AWS now promotes, and priced lower than Redis OSS), **Redis OSS** and **Memcached**. Use it for caching database queries and rendered fragments, storing sessions, leaderboards with sorted sets, rate limiting, distributed locks and pub/sub. **ElastiCache Serverless** removes node sizing entirely. The post "[Caching Explained](/blog/caching-types-and-techniques)" covers caching patterns such as cache-aside and write-through in depth.
 
 **MemoryDB** is a durable, Redis- and Valkey-compatible database: writes go to a multi-AZ transaction log before they are acknowledged, so it can be the system of record rather than a cache. Choose it when you want Redis data structures with database-grade durability; it also supports vector search.
 
@@ -530,7 +530,7 @@ OpenSearch Service runs OpenSearch (the open-source fork of Elasticsearch) clust
 | Relationships as the main query | Neptune |
 | Analytics over large history | Redshift, or Athena on S3 |
 
-The post "Essential Database Internals Every Engineer Should Know" explains the storage engines (B-trees, LSM trees, WAL) behind many of these choices.
+The post "[Essential Database Internals Every Engineer Should Know](/blog/database-internals)" explains the storage engines (B-trees, LSM trees, WAL) behind many of these choices.
 
 ## Networking and content delivery
 
@@ -586,7 +586,7 @@ NAT Gateway per AZ for outbound calls; S3 and DynamoDB via gateway endpoints
 | Network Load Balancer (NLB) | 4 (TCP, UDP, TLS) | Very high throughput, low latency, static IPs per AZ, non-HTTP protocols, PrivateLink endpoint services |
 | Gateway Load Balancer (GWLB) | 3 | Inserting third-party firewalls and inspection appliances transparently |
 
-The post "Load Balancing Explained" covers the algorithms (round robin, least outstanding requests, consistent hashing) these use.
+The post "[Load Balancing Explained](/blog/load-balancing-explained)" covers the algorithms (round robin, least outstanding requests, consistent hashing) these use.
 
 ### Amazon Route 53
 
@@ -598,7 +598,7 @@ Route 53 is AWS's DNS service: domain registration, public and private hosted zo
 - **Failover** with **health checks** (active-passive DR).
 - **Alias records**, which point a zone apex like `example.com` at a CloudFront distribution or load balancer at no query cost.
 
-**Route 53 Resolver** handles DNS between your VPCs and on-premises networks, and **Resolver DNS Firewall** blocks queries to malicious domains. **Application Recovery Controller** adds routing controls for orchestrated multi-Region failover. For how DNS resolution works underneath, see "How DNS Works".
+**Route 53 Resolver** handles DNS between your VPCs and on-premises networks, and **Resolver DNS Firewall** blocks queries to malicious domains. **Application Recovery Controller** adds routing controls for orchestrated multi-Region failover. For how DNS resolution works underneath, see "[How DNS Works](/blog/how-dns-works)".
 
 ### Amazon CloudFront
 
@@ -624,7 +624,7 @@ It handles throttling, authorisation (IAM, Cognito, Lambda authorizers, JWT), cu
 
 ## Application integration
 
-Integration services let components talk asynchronously, which is how you build systems that tolerate failure and scale parts independently. The post "Message Queues - A Field Guide to the Options Out There" compares these with Kafka, RabbitMQ and others in more depth; here is the AWS view.
+Integration services let components talk asynchronously, which is how you build systems that tolerate failure and scale parts independently. The post "[Message Queues - A Field Guide to the Options Out There](/blog/message-queues-a-field-guide-to-the-options-out-there)" compares these with Kafka, RabbitMQ and others in more depth; here is the AWS view.
 
 | Service | Model | Use for |
 | --- | --- | --- |
@@ -728,7 +728,7 @@ A minimal order workflow: charge the payment, and on failure release the reserve
 
 - **Kinesis Data Streams** is an ordered, replayable log split into shards (or in on-demand mode, sized automatically). Records with the same partition key stay in order; retention runs from 24 hours to 365 days, and multiple consumers read independently. Use it for clickstreams, application events into analytics, IoT telemetry and change data capture.
 - **Amazon Data Firehose** (formerly Kinesis Data Firehose) loads streaming data into S3, Redshift, OpenSearch, Splunk, Apache Iceberg tables and HTTP endpoints, with buffering, format conversion to Parquet and optional Lambda transformation, without code. It is the simplest way to land events in a data lake.
-- **Amazon MSK** runs Apache Kafka: provisioned clusters (including **Express brokers** with faster scaling and higher throughput per broker), **MSK Serverless**, **MSK Connect** for Kafka Connect connectors, and **MSK Replicator** across clusters. Choose MSK when you want the Kafka protocol and ecosystem; see "Apache Kafka Explained" for the internals.
+- **Amazon MSK** runs Apache Kafka: provisioned clusters (including **Express brokers** with faster scaling and higher throughput per broker), **MSK Serverless**, **MSK Connect** for Kafka Connect connectors, and **MSK Replicator** across clusters. Choose MSK when you want the Kafka protocol and ecosystem; see "[Apache Kafka Explained](/blog/how-apache-kafka-works)" for the internals.
 - **Amazon Managed Service for Apache Flink** runs Flink applications for stateful stream processing: windowed aggregations, joins, real-time anomaly detection. (The older Kinesis Data Analytics for SQL was shut down in January 2026.)
 
 ### Amazon MQ, AppSync and SES
@@ -946,7 +946,7 @@ Other identity services:
 
 ### Network and application protection
 
-- **AWS WAF**: web application firewall rules on CloudFront, ALB, API Gateway, AppSync and Cognito. Managed rule groups cover OWASP-style attacks, known bad inputs, IP reputation and bot control; rate-based rules limit abusive clients. (The post "OWASP Top 10 2025 Explained" describes the attacks these rules target.) WAF Classic was shut down in October 2026.
+- **AWS WAF**: web application firewall rules on CloudFront, ALB, API Gateway, AppSync and Cognito. Managed rule groups cover OWASP-style attacks, known bad inputs, IP reputation and bot control; rate-based rules limit abusive clients. (The post "[OWASP Top 10 2025 Explained](/blog/owasp-top-10-explained)" describes the attacks these rules target.) WAF Classic was shut down in October 2026.
 - **AWS Shield**: **Standard** DDoS protection is automatic and free; **Advanced** adds protection for larger attacks, a response team and cost protection.
 - **AWS Network Firewall**: managed, stateful network inspection and intrusion prevention for VPC traffic, including domain filtering for egress.
 - **Firewall Manager**: applies WAF, Shield, security group and Network Firewall policies across all accounts in an organisation.
@@ -1163,7 +1163,7 @@ Checkout service ──► EventBridge bus "orders"
                         └── rule: OrderShipped ──► SNS ──► SES email + mobile push
 ```
 
-Each consumer is independent and can fail, retry or be redeployed without touching checkout. This is the shape described in "Microservices vs Monolithic Architecture" and "Domain-Driven Design Explained with Real-World Java Examples", built from managed parts.
+Each consumer is independent and can fail, retry or be redeployed without touching checkout. This is the shape described in "[Microservices vs Monolithic Architecture](/blog/microservices-vs-monolithic-architecture)" and "[Domain-Driven Design Explained with Real-World Java Examples](/blog/domain-driven-design)", built from managed parts.
 
 ### 4. A data lake and analytics platform
 

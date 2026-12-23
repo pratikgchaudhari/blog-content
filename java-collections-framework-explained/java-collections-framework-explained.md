@@ -1412,7 +1412,7 @@ public class IdentityHashMapDemo {
 
 ### Hashtable and Properties (Legacy)
 
-**`Hashtable`** is the JDK 1.0 hash map. Every method is `synchronized`, it accepts **no `null` keys or values**, and it predates the Collections Framework, so it still has odd methods such as `elements()` and `keys()` that return `Enumeration`. There is a separate article, *Hashtable vs HashMap in Java*, that compares the two in detail. In short:
+**`Hashtable`** is the JDK 1.0 hash map. Every method is `synchronized`, it accepts **no `null` keys or values**, and it predates the Collections Framework, so it still has odd methods such as `elements()` and `keys()` that return `Enumeration`. There is a separate article, *[Hashtable vs HashMap in Java](/blog/hashtable-vs-hashmap-in-java)*, that compares the two in detail. In short:
 
 - In single-threaded code, use `HashMap`.
 - In multi-threaded code, use `ConcurrentHashMap`, which allows concurrent reads and fine-grained updates instead of one lock for everything.

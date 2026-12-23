@@ -15,7 +15,7 @@ So why do patterns feel so academic when you read about them? I think it's becau
 
 This post goes the other way. For each pattern, we'll look at where it already lives in code you use (the JDK, Spring, Hibernate, SLF4J), and then at a realistic place you'd use it yourself: payments, notifications, an order pipeline, a rate limiter. The snippets are short on purpose.
 
-If you want the one-line cheat sheet version, I've got that in my Top Design Patterns in Java post. This one is the long version.
+If you want the one-line cheat sheet version, I've got that in my [Top Design Patterns in Java](/blog/top-design-patterns-in-java) post. This one is the long version.
 
 ## What a pattern is (and what it isn't)
 
@@ -148,7 +148,7 @@ In the JDK, that's `Object.clone()` and the `Cloneable` interface. It works, but
 
 A realistic use: an e-commerce app with a "default" `OrderConfig` (tax rules, delivery fees, feature flags) that's expensive to assemble. Each new order starts from a copy of it and tweaks a field or two. With records, `withX` methods give you this for free.
 
-One naming trap. Spring's `prototype` bean scope means "give me a new instance every time I ask". It's related in spirit but doesn't copy anything. I've written more about the cloning side in my post on Java's Prototype pattern ("Smart Copypasta for New Objects").
+One naming trap. Spring's `prototype` bean scope means "give me a new instance every time I ask". It's related in spirit but doesn't copy anything. I've written more about the cloning side in my post on [Java's Prototype pattern ("Smart Copypasta for New Objects")](/blog/javas-prototype-pattern-smart-copypasta-for-new-objects).
 
 ## Structural patterns
 

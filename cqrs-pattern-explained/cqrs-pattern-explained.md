@@ -104,7 +104,7 @@ Here are the screens and processes that touch it:
 4. **Operations dashboard** shows orders per hour, average basket value and late shipments per carrier.
 5. **Warehouse pick list** shows open orders grouped by warehouse zone.
 
-With one model, each of these either loads full `Order` graphs (with N+1 queries, see *The N+1 Problem in JPA and Hibernate*) or adds a custom query that joins five tables. Search needs `LIKE '%...%'` on several columns, which the relational indexes cannot serve. The dashboard's aggregates run on the same primary database as checkout, and a slow report can hold locks or saturate I/O exactly when Black Friday traffic arrives.
+With one model, each of these either loads full `Order` graphs (with N+1 queries, see *[The N+1 Problem in JPA and Hibernate](/blog/n-plus-one-problem-jpa-hibernate)*) or adds a custom query that joins five tables. Search needs `LIKE '%...%'` on several columns, which the relational indexes cannot serve. The dashboard's aggregates run on the same primary database as checkout, and a slow report can hold locks or saturate I/O exactly when Black Friday traffic arrives.
 
 Meanwhile, the `Order` class collects public setters for the screens, which means any code can set `status = SHIPPED` without passing through the rules that say an order must be paid before it ships.
 
@@ -171,7 +171,7 @@ public final class CancelOrderHandler {
 
 ### The Write Model
 
-The **write model** is the part of the system that decides whether a change is allowed. In a domain-driven design it is made of **aggregates**: clusters of objects with one root that enforces invariants. For a deeper look at aggregates, entities and value objects, see the article *Domain-Driven Design Explained with Real-World Java Examples*.
+The **write model** is the part of the system that decides whether a change is allowed. In a domain-driven design it is made of **aggregates**: clusters of objects with one root that enforces invariants. For a deeper look at aggregates, entities and value objects, see the article *[Domain-Driven Design Explained with Real-World Java Examples](/blog/domain-driven-design)*.
 
 Because the write model no longer has to serve screens, it can shed most of its getters. An `Order` aggregate in a CQRS system typically exposes behaviour (`place`, `confirm`, `ship`, `cancel`) and the identifiers the handler needs, and very little else. It is only ever loaded by ID, so its repository needs `findById` and `save`, and nothing like `findByCustomerEmailContainingOrderByPlacedAtDesc`.
 
@@ -686,7 +686,7 @@ With event sourcing (level 4), the events **are** the write. Projectors read fro
 
 ### Ordering and Partitioning
 
-Projectors usually need events **for the same aggregate** in order: `OrderShipped` before `OrderPlaced` makes no sense. They rarely need a global order across aggregates. Brokers support this directly: in Kafka, use the aggregate ID as the message key, so all events for one order land on one partition and are consumed in order. The article *Apache Kafka Explained* covers partitions and keys in detail.
+Projectors usually need events **for the same aggregate** in order: `OrderShipped` before `OrderPlaced` makes no sense. They rarely need a global order across aggregates. Brokers support this directly: in Kafka, use the aggregate ID as the message key, so all events for one order land on one partition and are consumed in order. The article *[Apache Kafka Explained](/blog/how-apache-kafka-works)* covers partitions and keys in detail.
 
 Do not rely on ordering alone, though. Retries, relay restarts and rebalances can still deliver duplicates and, in some setups, reorder events. Build projectors that check versions.
 
@@ -908,7 +908,7 @@ Read models and caches look similar, since both are fast, derived copies of data
 | Invalidation | TTL or explicit eviction | Updated by events |
 | Shape | Usually same as the source | Designed for the query |
 
-You can still put a cache in front of a read model. See *Caching Explained - Types of Cache, Caching Strategies, and When to Use Each* for those patterns.
+You can still put a cache in front of a read model. See *[Caching Explained - Types of Cache, Caching Strategies, and When to Use Each](/blog/caching-types-and-techniques)* for those patterns.
 
 ### Query Handlers Stay Thin
 
@@ -1434,7 +1434,7 @@ class OutboxWriter {
 }
 ```
 
-`Propagation.MANDATORY` makes it impossible to write to the outbox outside the command's transaction by accident. Spring's transaction proxies have their own traps (self-invocation, checked exceptions not rolling back); the article *@Transactional in Spring Boot Explained* covers them.
+`Propagation.MANDATORY` makes it impossible to write to the outbox outside the command's transaction by accident. Spring's transaction proxies have their own traps (self-invocation, checked exceptions not rolling back); the article *[@Transactional in Spring Boot Explained](/blog/spring-transactional-annotation-pitfalls)* covers them.
 
 ### The Outbox Relay
 
@@ -1543,7 +1543,7 @@ CQRS turns up naturally in microservice architectures, for a few reasons:
 - **Dedicated query services.** A "customer view" service may own no business data at all, only read models built from other services' events.
 - **Sagas.** Long-running processes across services (place order, reserve stock, capture payment, book courier) are driven by events and commands, and their progress is itself a natural read model: "where is my order?".
 
-Be careful about what you publish. Events used **inside** a bounded context to update its own read models can be fine-grained and change freely. Events published to **other** teams are a public contract and should be versioned and stable, often as separate, coarser "integration events". See *Microservices vs Monolithic Architecture* and *Message Queues - A Field Guide to the Options Out There* for the surrounding architecture and broker choices.
+Be careful about what you publish. Events used **inside** a bounded context to update its own read models can be fine-grained and change freely. Events published to **other** teams are a public contract and should be versioned and stable, often as separate, coarser "integration events". See *[Microservices vs Monolithic Architecture](/blog/microservices-vs-monolithic-architecture)* and *[Message Queues - A Field Guide to the Options Out There](/blog/message-queues-a-field-guide-to-the-options-out-there)* for the surrounding architecture and broker choices.
 
 ## Testing a CQRS System
 
