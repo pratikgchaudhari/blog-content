@@ -24,6 +24,25 @@ FOOTER_PATTERNS = [
     r"subscribe to (my|the) newsletter",
     r"if you (liked|enjoyed) this (article|post)",
 ]
+# Prose that points at another post ("my post on ...", "a separate article ...").
+REFERENCE_RE = re.compile(
+    r"\b(?:my|separate|another|companion|earlier|previous|dedicated) (?:blog )?(?:post|article)s?\b"
+    r"|\b(?:the|a) (?:post|article) [\"*]",
+    re.I,
+)
+LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)[^)]*\)")
+
+
+def post_titles(repo):
+    """Map slug -> title for every post (<folder>/<slug>.md) in the repo."""
+    titles = {}
+    for f in glob.glob(os.path.join(repo, "*", "*.md")):
+        name = os.path.basename(f)
+        if name.upper() in ("README.MD", "CLAUDE.MD", "AGENTS.MD", "SKILL.MD"):
+            continue
+        m = re.search(r"^title:\s*(.+)$", open(f, encoding="utf-8").read(), re.M)
+        titles[os.path.splitext(name)[0]] = m.group(1).strip().strip("\"'") if m else ""
+    return titles
 
 
 def parse_frontmatter(text):
@@ -103,6 +122,9 @@ def main():
         report(path, errors, warnings)
         return 1
 
+    # The deploy flattens folders, so a post's slug on the site is its file name.
+    titles = post_titles(repo)
+
     # ---- frontmatter
     keys = [k for k, _ in fields if k]
     for k, v in fields:
@@ -169,9 +191,7 @@ def main():
             err("related lists the article itself")
         if len(slugs) != len(set(slugs)):
             err("related has duplicates")
-        # The deploy flattens folders, so a post's slug on the site is its file name.
-        post_files = {os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(repo, "*", "*.md"))}
-        missing = [s for s in slugs if s not in post_files]
+        missing = [s for s in slugs if s not in titles]
         if missing:
             err(f"related slugs with no matching post file (<slug>.md) in the repo: {missing}")
         if len(slugs) > 6:
@@ -202,6 +222,33 @@ def main():
                 err(f"image {src} has no file in {slug}/")
         elif not src.startswith(("http://", "https://")):
             warn(f"image path {src} doesn't use /images/posts/{slug}/<file>")
+    # ---- links to other posts: the site serves a post at /blog/<slug>
+    for m in LINK_RE.finditer(prose):
+        url = m.group(3)
+        if m.group(1) or not url.startswith("/blog/"):
+            continue
+        target = url[len("/blog/"):].split("#")[0].rstrip("/")
+        if target not in titles:
+            err(f"link {url} points to no post (no {target}.md in the repo)")
+    offset = text[: len(text) - len(body)].count("\n")  # report line numbers of the file, not the body
+    for i, ln in enumerate(lines, offset + 1):
+        has_post_link = "](/blog/" in ln
+        plain = re.sub(r"`[^`]*`", "", LINK_RE.sub("", ln))
+        mentioned = []
+        for other, t in titles.items():
+            if other == slug or not t:
+                continue
+            names = {t, t.split(" - ")[0], t.split(": ")[0]}
+            for name in names:
+                # "Title" or *Title*, but not **bold** text that happens to equal a title
+                pattern = r'"' + re.escape(name) + r'"|(?<!\*)\*' + re.escape(name) + r'\*(?!\*)'
+                if len(name) >= 12 and re.search(pattern, plain, re.I):
+                    mentioned.append(f"'{name}' -> /blog/{other}")
+                    break
+        if mentioned:
+            warn(f"body line {i} names another post without linking it: {', '.join(mentioned)}")
+        elif not has_post_link and REFERENCE_RE.search(plain):
+            warn(f"body line {i} seems to refer to another post without a /blog/ link: {ln.strip()[:100]!r}")
     words = len(re.findall(r"\b\w+\b", body))
     print(f"{os.path.relpath(path, repo)}: ~{words} words, {len(headings)} headings")
 

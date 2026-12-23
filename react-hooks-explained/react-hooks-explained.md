@@ -11,7 +11,7 @@ Hooks are functions that let you use React features such as state, context, and 
 
 The first release included **useState**, **useEffect**, **useContext**, **useReducer**, **useRef**, **useMemo**, **useCallback**, **useLayoutEffect**, **useImperativeHandle**, and **useDebugValue**. React 18 (March 2022) added **useTransition**, **useDeferredValue**, **useId**, **useSyncExternalStore**, and **useInsertionEffect**. React 19 (December 2024) added the **use** API, **useActionState**, **useOptimistic**, and **useFormStatus**. React 19.2 (October 2025) added the stable **useEffectEvent** hook.
 
-This article covers those built-in hooks as they exist in React 19, plus custom hooks and the rules every hook must follow. Each hook has a real-world JavaScript or JSX example. A shorter table of the original ten hooks is in a separate post.
+This article covers those built-in hooks as they exist in React 19, plus custom hooks and the rules every hook must follow. Each hook has a real-world JavaScript or JSX example. A shorter table of the original ten hooks is in a separate post, [Top 10 React Hooks](/blog/top-10-react-hooks).
 
 ## Why Hooks Exist
 
