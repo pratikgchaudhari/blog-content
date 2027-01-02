@@ -169,7 +169,7 @@ If each line has *L* characters and there are *n* lines, iteration *k* allocates
 L + 2L + 3L + ... + nL  =  L × n(n+1)/2  ≈  L × n² / 2
 ```
 
-For 10,000 lines of 32 characters, that is 32 × 10,000² / 2 = **1.6 billion bytes** of allocation and copying, to produce a string of 320,000 characters. The measurement in [Measuring It](#measuring-it-building-a-10000-line-report) confirms the figure almost to the byte: 1,600,559,952 bytes.
+For 10,000 lines of 32 characters, that is 32 × 10,000² / 2 = **1.6 billion bytes** of allocation and copying, to produce a string of 320,000 characters. The measurement in *Measuring It: Building a 10,000-Line Report* below confirms the figure almost to the byte: 1,600,559,952 bytes.
 
 The garbage collector deals with this better than you might expect, since nearly all of those arrays die young and a young collection costs little for dead objects. The copying, though, is pure CPU work, and once the string grows past a certain size each new array is large enough that G1 allocates it as a *humongous object* straight into the old generation, which is much more expensive to reclaim. (How the collectors handle such objects is covered in [Types of Garbage Collectors in Java](/blog/types-of-garbage-collectors-in-java).)
 
@@ -487,7 +487,7 @@ private int newCapacity(int minCapacity) {
 }
 ```
 
-`ArraysSupport.newLength(oldLength, minGrowth, prefGrowth)` returns `oldLength + max(minGrowth, prefGrowth)`, capped as described in [Limits](#limits). The preferred growth here is `oldLength + 2` characters, so:
+`ArraysSupport.newLength(oldLength, minGrowth, prefGrowth)` returns `oldLength + max(minGrowth, prefGrowth)`, capped as described under *Limits* below. The preferred growth here is `oldLength + 2` characters, so:
 
 - **Normally the capacity becomes `2 × old + 2`**: 16 → 34 → 70 → 142 → 286 → 574 → 1150 → ...
 - **If a single append needs more than that, the builder grows to exactly the size needed.** Appending 100 characters to an empty `new StringBuilder()` gives a capacity of 100, not 34.
@@ -1109,7 +1109,7 @@ String out = orders.parallelStream()
 
 ### 9. Thinking StringBuffer makes compound operations safe
 
-See [What the lock doesn't give you](#what-the-lock-doesnt-give-you). Per-method locking makes the individual calls safe. A sequence of calls still needs an external lock.
+See *What the lock doesn't give you* in the StringBuffer section. Per-method locking makes the individual calls safe. A sequence of calls still needs an external lock.
 
 ### 10. Building log messages that are never logged
 
@@ -1125,7 +1125,7 @@ Note that `cart.items()` is still called in the second form. Only the formatting
 
 ### 11. `insert(0, ...)` in a loop
 
-Each insert at the front shifts the whole array (see [insert, delete and replace](#insert-delete-and-replace)). Append in order and `reverse()` once, or collect the parts in an `ArrayDeque` with `addFirst` and join them at the end.
+Each insert at the front shifts the whole array (see *insert, delete and replace* under *Inside AbstractStringBuilder*). Append in order and `reverse()` once, or collect the parts in an `ArrayDeque` with `addFirst` and join them at the end.
 
 ### 12. Calling toString() just to read the content
 

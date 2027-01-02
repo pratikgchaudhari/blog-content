@@ -225,6 +225,9 @@ def main():
     # ---- links to other posts: the site serves a post at /blog/<slug>
     for m in LINK_RE.finditer(prose):
         url = m.group(3)
+        # the site renders headings without id attributes and escapes raw HTML, so #fragments never resolve
+        if not m.group(1) and (url.startswith("#") or (url.startswith("/blog/") and "#" in url)):
+            err(f"link {url} uses a #fragment, but the site gives headings no ids: name the section in text instead")
         if m.group(1) or not url.startswith("/blog/"):
             continue
         target = url[len("/blog/"):].split("#")[0].rstrip("/")
